@@ -10,6 +10,7 @@ options:
     iOS: "16.0"
   createIntermediateGroups: true
   generateEmptyDirectories: false
+  projectFormat: xcode15_3
 
 settings:
   base:
