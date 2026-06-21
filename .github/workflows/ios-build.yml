@@ -8,6 +8,8 @@ name: iOS Build (CI)
 # who has no Mac. CI config only — no app dependencies, no gameplay changes.
 
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
