@@ -2,16 +2,17 @@
 //  SampleLevel.swift
 //  DoNotTrustTheApp
 //
-//  PHASE 1 ONLY. A single hardcoded `Level` value matching the §3 example
-//  ("Do Not Press Start"). This stands in for JSON loading + the engine, which
-//  arrive in Phase 2. It is a real typed `Level` value (not a dictionary) so
-//  the Puzzle screen proves the data-driven shape before the engine exists.
+//  DEBUG-ONLY preview fixture. A single hardcoded `Level` value matching the §3
+//  example ("Do Not Press Start"). Phase 2 demotes this from a production data
+//  source to a SwiftUI preview fixture only: production level data now comes from
+//  bundled JSON via `LevelLoader`. No production code references `Level.sample`.
 //
-//  Do NOT add more levels here. Multi-level content is Phase 3 (bundled JSON).
+//  Do NOT add more levels here. Multi-level content lives in Resources/Levels/*.json.
 //
 
 import Foundation
 
+#if DEBUG
 extension Level {
     /// The §3 example level. Correct/fail behavior is derived from this data.
     static let sample = Level(
@@ -53,3 +54,4 @@ extension Level {
         implementationNotes: "Keep both buttons visually balanced; accent vs muted is the only tell."
     )
 }
+#endif

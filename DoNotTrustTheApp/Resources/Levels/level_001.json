@@ -1,0 +1,26 @@
+{
+  "id": 1,
+  "title": "Do Not Press Start",
+  "instruction": "Press START to begin.",
+  "difficulty": "intro",
+  "interaction": "tapButton",
+  "visibleElements": [
+    { "id": "btn_start", "kind": "button", "label": "START", "colorName": "accent" },
+    { "id": "btn_continue", "kind": "button", "label": "Continue", "colorName": "muted" }
+  ],
+  "hiddenRule": "The instruction is bait. START fails. The real progress button is the understated 'Continue'.",
+  "correctAction": { "interaction": "tapButton", "targetElementId": "btn_continue", "expectedValue": null, "minWaitSeconds": null, "maxWaitSeconds": null },
+  "failConditions": [
+    { "id": "fail_start", "description": "Pressing START fails", "triggerElementId": "btn_start", "onTimeout": null, "onWrongValue": null }
+  ],
+  "hint": "The app wants you to press START. Ask yourself which button it does NOT want you to press.",
+  "lesson": "The loudest, most obvious instruction is the trap.",
+  "taughtMechanic": "Decoy primary button vs. understated real action.",
+  "requiresMemoryFromLevelId": null,
+  "allowedMistakesBeforeHint": 2,
+  "successMessage": "You ignored me. Good.",
+  "failureMessage": "You did exactly what I asked. Try not trusting me.",
+  "accessibilityNote": "Label both buttons by their visible text only. Do not expose which is the decoy. Ensure the level title 'Do Not Press Start' is exposed to VoiceOver as a heading so the instruction/title contradiction is perceivable non-visually.",
+  "appReviewRisk": "Safe. Plain in-game buttons, no system/payment/permission imitation.",
+  "implementationNotes": "On level 1 the muted-color convention is NOT yet taught, so it cannot be the load-bearing tell. The fair first-time tell is the contradiction between the title 'Do Not Press Start' and the instruction 'Press START to begin', plus the presence of a second ignorable button. The puzzle screen MUST render the title for this level. Accent-vs-muted is introduced here and only becomes a reliable tell from level 2 onward. Keep both buttons visually balanced."
+}

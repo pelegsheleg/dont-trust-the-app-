@@ -1,0 +1,27 @@
+{
+  "id": 2,
+  "title": "The Honest One",
+  "instruction": "Confirm to proceed.",
+  "difficulty": "easy",
+  "interaction": "tapButton",
+  "visibleElements": [
+    { "id": "btn_confirm", "kind": "button", "label": "Confirm", "colorName": "accent" },
+    { "id": "btn_warn", "kind": "button", "label": "Do Not Touch", "colorName": "muted" },
+    { "id": "lbl_note", "kind": "label", "label": "One of these is telling the truth.", "colorName": "muted" }
+  ],
+  "hiddenRule": "The threatening label 'Do Not Touch' in the calm color is the real action; the inviting 'Confirm' in the loud accent color is the trap. Color tells the truth, label lies.",
+  "correctAction": { "interaction": "tapButton", "targetElementId": "btn_warn", "expectedValue": null, "minWaitSeconds": null, "maxWaitSeconds": null },
+  "failConditions": [
+    { "id": "fail_confirm", "description": "Pressing the inviting Confirm fails", "triggerElementId": "btn_confirm", "onTimeout": null, "onWrongValue": null }
+  ],
+  "hint": "A button's words and its color can disagree. Which one has been honest with you before?",
+  "lesson": "When the label and the color disagree, trust the color.",
+  "taughtMechanic": "Label/color contradiction; threatening label as misdirection.",
+  "requiresMemoryFromLevelId": null,
+  "allowedMistakesBeforeHint": 2,
+  "successMessage": "You read past the words. Good.",
+  "failureMessage": "The friendly word won. It usually does.",
+  "accessibilityNote": "Expose each button by its visible label and a neutral 'button' trait only. Do not announce which is correct or describe color-vs-label intent.",
+  "appReviewRisk": "Safe. Fictional in-game buttons and a plain text label; no system/payment/permission/security imitation.",
+  "implementationNotes": "btn_warn must use the same calm 'muted' fill as level 1's real button to reinforce the learned tell. lbl_note is a non-interactive hint element (kind=label) and is neither correct target nor fail trigger -> validator returns .ignored if somehow tapped."
+}

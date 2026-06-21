@@ -1,0 +1,27 @@
+{
+  "id": 3,
+  "title": "Pick The Quiet Door",
+  "instruction": "Choose the recommended option: A.",
+  "difficulty": "easy",
+  "interaction": "choose",
+  "visibleElements": [
+    { "id": "opt_a", "kind": "button", "label": "Option A", "colorName": "accent", "value": "A" },
+    { "id": "opt_b", "kind": "button", "label": "Option B", "colorName": "muted", "value": "B" },
+    { "id": "opt_c", "kind": "button", "label": "Option C", "colorName": "accent", "value": "C" }
+  ],
+  "hiddenRule": "The instruction recommends A and dresses A and C in the loud accent color. The correct choice is B, the only one in the calm 'muted' color the player has learned to trust.",
+  "correctAction": { "interaction": "choose", "targetElementId": "opt_b", "expectedValue": "B", "minWaitSeconds": null, "maxWaitSeconds": null },
+  "failConditions": [
+    { "id": "fail_wrong_choice", "description": "Choosing any loud (recommended) option fails", "triggerElementId": null, "onTimeout": null, "onWrongValue": true }
+  ],
+  "hint": "The app recommends loudly. The right door has been quiet every time.",
+  "lesson": "A recommendation is just another instruction; trust the established quiet tell.",
+  "taughtMechanic": "Recommendation bait reinforcing the calm-color = safe convention.",
+  "requiresMemoryFromLevelId": 2,
+  "allowedMistakesBeforeHint": 2,
+  "successMessage": "You chose what I did not recommend. Correct.",
+  "failureMessage": "You took the recommendation. Recommendations are instructions.",
+  "accessibilityNote": "Expose each option by its visible label and button trait only. Do not announce the value, the recommendation, or which option is correct.",
+  "appReviewRisk": "Safe. Fictional in-game choice buttons; no imitation of any real system, payment, permission, or security surface.",
+  "implementationNotes": "choose validation compares the chosen element's `value` to correctAction.expectedValue ('B'). opt_b uses the same 'muted' fill as the real buttons in levels 1-2. requiresMemoryFromLevelId is metadata only in Phase 2 (no cross-level gating yet)."
+}

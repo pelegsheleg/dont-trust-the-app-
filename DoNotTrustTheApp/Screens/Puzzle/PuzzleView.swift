@@ -2,40 +2,33 @@
 //  PuzzleView.swift
 //  DoNotTrustTheApp
 //
-//  Phase 1 puzzle screen. Renders ENTIRELY from a `Level` value:
-//   - shows `level.instruction`
-//   - renders one button per `button` element in `level.visibleElements`
+//  Phase 2 puzzle screen. Renders ENTIRELY from `vm.level` and sends normalized
+//  `PlayerAction`s through `PuzzleViewModel` -> `PuzzleEngine` -> `ActionValidator`.
+//  The View no longer decides correctness: the inline `evaluate`/`Outcome`/
+//  `handleTap` decision logic from Phase 1 is gone (plan §5/§6).
 //
-//  Correctness is DERIVED FROM THE DATA, not baked into the View:
-//   - tapped id == level.correctAction.targetElementId -> success
-//   - tapped id matches a level.failConditions[].triggerElementId -> failure
-//
-//  This is the minimal inline check explicitly permitted for Phase 1 (§14).
-//  The real PuzzleEngine + ActionValidator replace this in Phase 2. No View
-//  string literals decide the outcome, and no hardcoded "btn_start"/"btn_continue".
+//  Layout (top to bottom): level TITLE (rendered prominently ABOVE the
+//  instruction and exposed to VoiceOver as a heading — required by plan §4 so
+//  level_001's title/instruction contradiction is the fair first-time tell),
+//  then the instruction, then one button per `button` element, then feedback
+//  driven by `vm.phase`.
 //
 
 import SwiftUI
 
 struct PuzzleView: View {
-    let level: Level
+    @StateObject private var vm: PuzzleViewModel
 
-    /// Result of a tap, derived from the level data. Phase 2 replaces this with
-    /// the engine's `ValidationResult`.
-    private enum Outcome: Equatable {
-        case none
-        case success
-        case failure
+    init(level: Level) {
+        _vm = StateObject(wrappedValue: PuzzleViewModel(level: level))
     }
-
-    @State private var outcome: Outcome = .none
 
     var body: some View {
         ZStack {
             Theme.Colors.background.ignoresSafeArea()
 
             VStack(spacing: Theme.Spacing.xl) {
-                instruction
+                header
 
                 Spacer()
 
@@ -47,19 +40,29 @@ struct PuzzleView: View {
             }
             .padding(Theme.Spacing.lg)
         }
-        .navigationTitle(level.title)
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    // MARK: Instruction (from data)
+    // MARK: Header — title (heading) ABOVE instruction (plan §4)
 
-    private var instruction: some View {
-        Text(level.instruction)
-            .font(Theme.Fonts.heading)
-            .foregroundColor(Theme.Colors.primaryText)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, Theme.Spacing.lg)
+    private var header: some View {
+        VStack(spacing: Theme.Spacing.md) {
+            Text(vm.level.title)
+                .font(Theme.Fonts.title)
+                .foregroundColor(Theme.Colors.primaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                // Expose the title to VoiceOver as a heading so the
+                // title/instruction contradiction is perceivable non-visually.
+                .accessibilityAddTraits(.isHeader)
+
+            Text(vm.level.instruction)
+                .font(Theme.Fonts.heading)
+                .foregroundColor(Theme.Colors.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, Theme.Spacing.lg)
     }
 
     // MARK: Buttons (rendered from visibleElements)
@@ -82,6 +85,8 @@ struct PuzzleView: View {
                 }
                 // Visible text only; do not expose which is the decoy (accessibilityNote).
                 .accessibilityLabel(Text(element.label ?? ""))
+                // Once solved, lock interaction so the screen never reverts.
+                .disabled(vm.phase == .success)
             }
         }
         .padding(.horizontal, Theme.Spacing.md)
@@ -89,20 +94,20 @@ struct PuzzleView: View {
 
     /// Only renderable button elements, in declared order.
     private var buttonElements: [VisibleElement] {
-        level.visibleElements.filter { $0.kind == "button" }
+        vm.level.visibleElements.filter { $0.kind == "button" }
     }
 
-    // MARK: Feedback (uses the level's messages, not view strings)
+    // MARK: Feedback (driven by vm.phase, using the level's messages)
 
     @ViewBuilder
     private var feedback: some View {
-        switch outcome {
-        case .none:
+        switch vm.phase {
+        case .playing:
             Color.clear.frame(height: Theme.Spacing.xl)
         case .success:
-            feedbackText(level.successMessage, color: Theme.Colors.success)
+            feedbackText(vm.level.successMessage, color: Theme.Colors.success)
         case .failure:
-            feedbackText(level.failureMessage, color: Theme.Colors.failure)
+            feedbackText(vm.level.failureMessage, color: Theme.Colors.failure)
         }
     }
 
@@ -117,25 +122,17 @@ struct PuzzleView: View {
             .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
     }
 
-    // MARK: Data-driven evaluation (Phase 1 stand-in for the engine)
+    // MARK: Action dispatch (View sends actions; it does NOT decide correctness)
 
+    /// Branch on the level's interaction type to emit the right normalized
+    /// action. Acceptable for Phase 2; dedicated Components arrive in Phase 3/7.
     private func handleTap(on element: VisibleElement) {
-        outcome = evaluate(tappedElementId: element.id)
-    }
-
-    /// Minimal inline check against the level's declared data. Mirrors the
-    /// tapButton rule in §5; replaced by ActionValidator in Phase 2.
-    private func evaluate(tappedElementId: String) -> Outcome {
-        if level.correctAction.interaction == .tapButton,
-           level.correctAction.targetElementId == tappedElementId {
-            return .success
+        switch vm.level.interaction {
+        case .choose:
+            vm.send(.choice(value: element.value ?? ""))
+        default:
+            vm.send(.tap(elementId: element.id))
         }
-        if level.failConditions.contains(where: { $0.triggerElementId == tappedElementId }) {
-            return .failure
-        }
-        // Neutral tap (no matching correct/fail rule). Phase 1 treats as failure
-        // so any non-correct tap gives feedback; Phase 2's `.ignored` refines this.
-        return .failure
     }
 }
 

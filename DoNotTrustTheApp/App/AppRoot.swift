@@ -3,9 +3,10 @@
 //  DoNotTrustTheApp
 //
 //  Top-level router. Per §6, routing is a simple NavigationStack driven by a
-//  typed route enum — no router framework. Phase 1 covers menu, puzzle, and
-//  settings. Level Select and Completion routes are declared for later phases
-//  but are not reachable yet (the menu's Level Select button is disabled).
+//  typed route enum — no router framework. Phase 2 wires the puzzle route to the
+//  real `LevelLoader`: `.puzzle(levelId:)` resolves the loaded `Level` from
+//  bundled JSON (falling back to the first level, and to a graceful non-crashing
+//  view if no levels load). Level Select and Completion remain for later phases.
 //
 
 import SwiftUI
@@ -14,7 +15,7 @@ import SwiftUI
 enum AppRoute: Hashable {
     case puzzle(levelId: Int)
     case settings
-    // Declared for future phases; not pushed in Phase 1.
+    // Declared for future phases; not pushed in Phase 2.
     case levelSelect
     case completion(levelId: Int)
 }
@@ -22,18 +23,20 @@ enum AppRoute: Hashable {
 struct AppRoot: View {
     @State private var path: [AppRoute] = []
 
+    /// The single source of level data for Phase 2 (replaces `Level.sample`).
+    /// Caches decoded levels in-memory after first access.
+    private let loader = LevelLoader()
+
     var body: some View {
         NavigationStack(path: $path) {
             MainMenuView(
-                onPlay: { path.append(.puzzle(levelId: Level.sample.id)) },
+                onPlay: { startPlay() },
                 onSettings: { path.append(.settings) }
             )
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
-                case .puzzle:
-                    // Phase 1 always shows the single hardcoded sample level.
-                    // Phase 2 will load the level matching `levelId` from JSON.
-                    PuzzleView(level: .sample)
+                case let .puzzle(levelId):
+                    puzzleDestination(levelId: levelId)
                 case .settings:
                     SettingsView()
                 case .levelSelect:
@@ -45,6 +48,26 @@ struct AppRoot: View {
             }
         }
         .tint(Theme.Colors.primaryText)
+    }
+
+    // MARK: Routing helpers
+
+    /// Push the first loaded level; if none load, push a puzzle route whose
+    /// destination resolves to the graceful fallback (no crash).
+    private func startPlay() {
+        let firstId = loader.firstLevel()?.id ?? 0
+        path.append(.puzzle(levelId: firstId))
+    }
+
+    /// Resolve the requested level via the loader, falling back to the first
+    /// loaded level, then to a graceful non-crashing fallback view.
+    @ViewBuilder
+    private func puzzleDestination(levelId: Int) -> some View {
+        if let level = loader.level(withId: levelId) ?? loader.firstLevel() {
+            PuzzleView(level: level)
+        } else {
+            MainMenuPlaceholderText("No levels available")
+        }
     }
 }
 

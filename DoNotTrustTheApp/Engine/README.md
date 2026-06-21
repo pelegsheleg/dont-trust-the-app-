@@ -1,11 +1,15 @@
-# Engine/ — deferred to Phase 2
+# Engine/
 
-Phase 1 does not build the engine. Per docs/architecture.md §4 / §9, this folder
-will hold:
+The data-driven puzzle engine (Phase 2). Per docs/architecture.md §4 / §9:
 
-- `PuzzleEngine.swift` — load, validate, advance
-- `ActionValidator.swift` — player action -> success/fail
-- `LevelLoader.swift` — reads bundled JSON
+- `PuzzleEngine.swift` — owns the current `Level` + per-session attempt state;
+  calls the validator and exposes `submit`/`isSolved`/`nextLevel`. Also declares
+  `PlayerAction` and `ValidationResult`.
+- `ActionValidator.swift` — pure `evaluate(action, against:)`. Full `tapButton`,
+  minimal `choose`; other interaction types are declared but safely stubbed
+  (`.ignored`) until later phases.
+- `LevelLoader.swift` — reads bundled level JSON, decodes per-file, returns
+  levels sorted by `id`; missing/corrupt files are skipped without crashing.
 
-For Phase 1, correctness is derived inline from the sample `Level` data inside
-`Screens/Puzzle/PuzzleView.swift` (a permitted Phase 1 stand-in, §14).
+The View no longer decides correctness; it sends `PlayerAction`s through
+`PuzzleViewModel` -> `PuzzleEngine` -> `ActionValidator`.
